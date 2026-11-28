@@ -248,7 +248,7 @@ What remains even if everything ships as designed.
   memory. Strings are immutable, and the garbage collector may copy buffers. `lock()` drops
   references, but an attacker with memory access on an unlocked device may still find key
   material. The same goes for decrypted member data: a heap snapshot of a locked tab has
-  found names and emails still held by detached DOM nodes and uncollected strings (#74).
+  found a member's email still in memory (#74).
 - **R4. Compelled unlocking.** Encryption doesn't help against an operator forced to unlock.
   Duress mode (Phase 6) can help, but lying to authorities about it can be a crime in some
   jurisdictions, so the guide has to present it carefully.
