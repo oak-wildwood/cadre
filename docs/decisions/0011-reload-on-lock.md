@@ -19,10 +19,10 @@ memory dump of a "locked" tab should not contain the roster. Row names (A4, R3) 
 
 The Lock action first runs `session.lock()` as today (close the database, wipe the key ring,
 clear the reactive state), then calls `location.replace(location.pathname)`. The new
-navigation gets a new realm, so every reference the old document held is dropped together: the app's,
-Vue's, the DOM's, Blink's form and accessibility state, and V8's per-realm caches such as the
-regex statics. The operator lands on the unlock screen, which is where Lock already leaves
-them.
+navigation gets a new realm, so every reference the old document held is dropped together:
+the app's, Vue's, the DOM's, Blink's form and accessibility state, and V8's per-realm caches
+such as the regex statics. The operator lands on the unlock screen, which is where Lock
+already leaves them.
 
 The reload covers retainers we haven't found yet. The email was found only because it
 happened to be the last string a regex matched, and the next leak could come from code Cadre
@@ -55,11 +55,12 @@ complete.
 A Playwright test drives Chromium against a production build:
 
 1. Open the app at a URL with a `#fragment` (see decision 1), unlock a new store with a
-   distinctive test passphrase, and add one member with every field in `SENSITIVE_FIELDS` set to a distinctive synthetic value (no real-looking data, per
-   AGENTS.md rule 2). Open that member, edit it and search for it by email, so the form,
-   validation and blind-index paths all run.
+   distinctive test passphrase, and add one member with every field in `SENSITIVE_FIELDS` set
+   to a distinctive synthetic value (no real-looking data, per AGENTS.md rule 2). Open that
+   member, edit it and search for it by email, so the form, validation and blind-index paths
+   all run.
 2. **Control:** force GC through the DevTools protocol (`HeapProfiler.collectGarbage`), take a
-   heap snapshot, and assert that the values *are* found. Without this, a broken search would
+   heap snapshot, and assert that the values _are_ found. Without this, a broken search would
    pass silently.
 3. Press Lock and wait for the unlock screen to load in the new document. Force GC, take a
    second snapshot, and assert that none of the field values or the passphrase appear in any
