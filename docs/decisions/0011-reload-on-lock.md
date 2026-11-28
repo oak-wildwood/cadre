@@ -90,5 +90,9 @@ off.
   offline (a service worker) is a separate, later decision.
 - Lock takes a page load longer, and a member form with unsaved edits is lost. Lock already
   discards those edits, since it unmounts the views.
-- The heap test runs only in Chromium, since it uses the DevTools protocol. Firefox and Safari
-  get the same reload but no automated check.
+- The heap test runs only in Chromium, since it uses the DevTools protocol (CDP), which
+  Firefox and Safari don't offer through Playwright. The reload itself is a standard navigation
+  and works the same in every browser, so the automated test checks the mechanism and one
+  browser stands in for the rest. Firefox and Safari get one manual check before release, using
+  each browser's own memory tools to search for a member's values after Lock. It is bundled with
+  #53's Firefox measurement so it costs no extra test session.
