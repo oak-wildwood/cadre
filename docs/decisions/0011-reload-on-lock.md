@@ -1,6 +1,6 @@
 # 0011 — Lock reloads the page
 
-**Status:** proposed
+**Status:** accepted (Oak, 2026-11-28, on merge of PR #75)
 **Date:** 2026-11-28
 **Issue:** #74. Builds on 0007 (key derivation, `lock()`) and #15 (the Lock button).
 
