@@ -139,7 +139,9 @@ async function onDelete() {
         <input
           v-else
           v-model="form[field]"
-          :type="field === 'email' ? 'email' : field === 'phone' ? 'tel' : 'text'"
+          :type="field === 'phone' ? 'tel' : 'text'"
+          :inputmode="field === 'email' ? 'email' : undefined"
+          :spellcheck="field === 'email' ? false : undefined"
           :required="field === 'displayName'"
           autocomplete="off"
         />

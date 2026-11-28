@@ -3,6 +3,8 @@
 **Status:** accepted (Oak, 2026-11-28, on merge of PR #75)
 **Date:** 2026-11-28
 **Issue:** #74. Builds on 0007 (key derivation, `lock()`) and #15 (the Lock button).
+**Amended:** 2026-11-28, in the implementation PR. The heap test found that the retainer was
+not in the page's realm, so the reload alone did not remove it. See decision 4.
 
 During #16's acceptance testing, a member's decrypted email was still in the tab's JavaScript
 heap after Lock. Names and notes were gone. The retainer was V8's `RegExpMatchInfo`, which
@@ -73,21 +75,47 @@ so the implementation PR edits `.github/workflows/ci.yml` and is Oak's to merge.
 
 ### 3. Operator guidance stays "close the tab"
 
-The reload removes every live reference. It does not zero freed memory: R3 still applies, and a
+The reload removes every live reference the page holds. It does not zero freed memory, and it
+can't reach memory the renderer keeps outside the page (decision 4): R3 still applies, and a
 raw memory dump of the browser process may still find old strings until that memory is reused.
 The implementation PR updates A4 to say Lock now reloads, and keeps R3's caveat (added in #73)
 that the safe step before handing over a device is to close the browser, or power the device
 off.
+
+### 4. Sensitive values never go through the browser's regex validation (amendment)
+
+The heap test showed that the reload by itself did not clear the email. The `RegExpMatchInfo`
+holding it did not belong to the page. It belonged to a separate context that Chromium's
+renderer keeps for the whole process, and uses for its own regex work, such as checking an
+`<input type="email">` value or a `pattern="…"` attribute. Same-site navigations reuse the
+renderer, so that context, and the last value it matched, outlive the page. Nothing a page
+does can release it, except running another such check.
+
+So the member form's email field is `type="text"` with `inputmode="email"`, which keeps the
+email keyboard on phones, and no field that holds a sensitive value uses `type="email"` or
+`pattern`. The browser no longer checks the email's format, which matches what Cadre needs:
+an email is any text the operator types, and the blind index (record 0008) only needs to
+match it exactly. A `MemberForm` unit test guards the attributes. The heap test is what
+proves the fix, and it fails if `type="email"` comes back.
+
+The reload stays. With the email field fixed, the test also passes without the reload, so the
+reload isn't what clears the values the test knows about. It is still the only step that
+releases whatever the app's own realm holds that this test doesn't search for. Decision 1's
+reasoning about retainers no one has found yet applies, and decision 4 is a reminder that
+those retainers can sit outside the page.
 
 ## Alternatives considered
 
 - **Clear the known retainers instead.** For example, run a harmless match such as
   `/(?:)/.exec('')` inside `lock()` to replace the pinned regex subject, and blank form inputs
   before unmounting them. Each fix is cheap, but each covers only the retainer we happened to
-  find, and the heap test would turn into a list of whack-a-mole fixes. The reload already
-  covers this one, so these steps add nothing to it.
-- **Stop running regexes on decrypted values.** That is out of Cadre's hands. Vue, PGlite and
-  the browser's own `type="email"` validation all run regexes on strings Cadre gives them.
+  find, and the heap test would turn into a list of whack-a-mole fixes. The `exec` trick also
+  runs in the page's realm, so it would not have reached the retainer the test found (decision
+  4). Running a dummy `type="email"` check on Lock would. It was rejected because it only
+  replaces the leak with whatever was matched last, and removing the regex check is simpler.
+- **Stop running regexes on decrypted values everywhere.** Only partly in Cadre's hands. Vue
+  and PGlite run regexes in the page's realm, and the reload covers those. The browser's own
+  validation is the one case Cadre controls, and decision 4 removes it.
 - **Close the tab on Lock (`window.close()`).** Browsers only let a script close a window that
   a script opened, so this fails silently in the normal case. Closing also loses the unlock
   screen the operator expects.

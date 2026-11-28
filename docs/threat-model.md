@@ -126,9 +126,12 @@ at borders and protests ([Access Now](research/access-now-digital-security-helpl
 - **Mitigations:**
   - Passphrase-derived key independent of the OS lock screen. Phase 1, **built** (#11).
   - `lock()` drops the derived keys from memory, with a Lock button always available.
-    Phase 1, **built** (#11, #15). JavaScript cannot guarantee memory is wiped (see R3), and
-    decrypted values can outlive Lock in the open tab's memory until it is reloaded or closed
-    (#74).
+    Phase 1, **built** (#11, #15). JavaScript cannot guarantee memory is wiped (see R3).
+  - Lock then reloads the page, and no sensitive field uses the browser's regex-based input
+    validation, so no live reference to decrypted member data or the passphrase survives Lock.
+    A Chromium heap-snapshot test enforces this in CI. Phase 1, **built** (#74,
+    [0011](decisions/0011-reload-on-lock.md)). Firefox and Safari get a manual check before
+    release (#53).
   - Panic wipe and an optional duress mode. Phase 6, **planned**.
 - **Operator guidance (Phase 6 self-hosting guide):** use full-disk encryption, power the device
   off rather than locking it before a crossing or an action, and don't carry the ledger on
@@ -247,8 +250,10 @@ What remains even if everything ships as designed.
 - **R3. Keys in memory can't be reliably wiped.** JavaScript has no guaranteed way to zero
   memory. Strings are immutable, and the garbage collector may copy buffers. `lock()` drops
   references, but an attacker with memory access on an unlocked device may still find key
-  material. The same goes for decrypted member data: a heap snapshot of a locked tab has
-  found a member's email still in memory (#74).
+  material. The same goes for decrypted member data. Lock's reload (#74) removes every live
+  reference to it, but freed memory isn't zeroed, so a raw memory dump of the browser may
+  still find old values. Before handing over a device, close the browser or power the device
+  off. Locking alone isn't enough.
 - **R4. Compelled unlocking.** Encryption doesn't help against an operator forced to unlock.
   Duress mode (Phase 6) can help, but lying to authorities about it can be a crime in some
   jurisdictions, so the guide has to present it carefully.

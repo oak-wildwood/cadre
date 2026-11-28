@@ -71,9 +71,10 @@ describe('App', () => {
     expect(session.unlock).not.toHaveBeenCalled()
   })
 
-  it('unlocked: shows the list, navigates to settings, and Lock returns to Unlock', async () => {
+  it('unlocked: shows the list, navigates to settings, and Lock locks then reloads', async () => {
     const session = fakeSession(true)
-    const wrapper = mount(App, { props: { session } })
+    const navigate = vi.fn()
+    const wrapper = mount(App, { props: { session, navigate } })
     await flushPromises()
     expect(wrapper.find('h1').text()).toBe('Members')
 
@@ -84,6 +85,10 @@ describe('App', () => {
     await wrapper.findAll('header > button').at(-1)!.trigger('click')
     await flushPromises()
     expect(session.lock).toHaveBeenCalled()
+    expect(navigate).toHaveBeenCalledOnce()
+    expect(session.lock.mock.invocationCallOrder[0]).toBeLessThan(
+      navigate.mock.invocationCallOrder[0]!,
+    )
     expect(wrapper.find('h1').text()).toBe('Unlock Cadre')
   })
 

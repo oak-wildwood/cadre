@@ -10,3 +10,8 @@ coverage/
 # checked in. Per-machine settings are not.
 .claude/settings.local.json
 CLAUDE.local.md
+
+# Ledger build and results for the Playwright tests.
+e2e/.build/
+test-results/
+playwright-report/

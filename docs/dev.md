@@ -17,6 +17,7 @@ npm ci
 | `npm run build`      | Type-check (`npm run typecheck`) then build for production into `dist/`.         |
 | `npm test`           | Run the Vitest suite once.                                                       |
 | `npm run test:watch` | Run Vitest in watch mode.                                                        |
+| `npm run test:e2e`   | Build the ledger and run the Playwright browser tests (see below).               |
 | `npm run lint`       | ESLint over the project.                                                         |
 | `npm run typecheck`  | `vue-tsc --noEmit` on the app, the specs plus Node-only files, and root configs. |
 | `npm run format`     | Prettier, writes to `src/`.                                                      |
@@ -42,6 +43,20 @@ before release, since Argon2id memory limits differ per browser and device (#53)
 
 Most crypto specs use the cheaper "interactive" Argon2id settings (`MIN_KDF_PARAMS`) to stay
 fast. The defaults themselves are exercised once, in `packages/keyslot/test/params.spec.ts`.
+
+### Browser tests
+
+`npm run test:e2e` runs the [Playwright](https://playwright.dev) tests in `e2e/` against Chromium.
+It builds the ledger into `e2e/.build/`, never `dist/`, which stays landing-page only (record
+0004). It serves the build with `vite preview` on port 4173. Run
+`npx playwright install chromium` once first. CI runs these tests after the build.
+
+`e2e/lockHeap.e2e.ts` is the Lock check from record 0011. It adds a member with every sensitive
+field set and confirms a heap snapshot finds those values while unlocked. Then it locks and
+asserts that no value, and not the passphrase, is left anywhere in the heap. If it fails, look
+for an `<input type="email">` or a `pattern` attribute on a field that holds a sensitive value.
+Chromium checks both with a regex in a context the whole renderer shares, and the last value
+it matched survives Lock (record 0011, decision 4).
 
 ## Layout
 

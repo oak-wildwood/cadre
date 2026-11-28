@@ -3,6 +3,7 @@ import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 
 import './base.css'
 import LandingPage from './LandingPage.vue'
+import { lockAndReload } from './lockAndReload'
 import MemberForm from './MemberForm.vue'
 import MemberList from './MemberList.vue'
 import PurgeNotice from './PurgeNotice.vue'
@@ -10,7 +11,8 @@ import { createSession, type Session } from './session'
 import SettingsView from './SettingsView.vue'
 import UnlockView from './UnlockView.vue'
 
-const props = defineProps<{ session?: Session }>()
+// `navigate` is for tests only; in the app, Lock replaces the document (record 0011).
+const props = defineProps<{ session?: Session; navigate?: (path: string) => void }>()
 const session = props.session ?? createSession()
 
 type View = { name: 'list' } | { name: 'member'; id: string | null } | { name: 'settings' }
@@ -36,8 +38,8 @@ watch(
 )
 
 async function lock() {
-  await session.lock()
   view.value = { name: 'list' }
+  await lockAndReload(session, props.navigate)
 }
 </script>
 
