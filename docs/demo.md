@@ -1,8 +1,8 @@
 # Demo: a historian's research roster
 
 Sixteen well-known radicals, dissidents and their adversaries, so you can try Cadre's Phase 1 core with data that is
-safe to look at. It is **local only**: the loader exists only under `npm run dev` and is left out
-of every production build (record 0004; `src/demo/buildIsolation.spec.ts` checks it).
+safe to look at. It is **local only**: the loader exists only under `npm run dev` or
+`npm run demo` and is left out of every production build (record 0004; `src/demo/buildIsolation.spec.ts` checks it).
 
 Only people who have died are in it, and no living person may be added; every entry records a year of death and the test requires it. Contact details are fake:
 emails are `demoNN@example.invalid` placeholders, not guesses at real addresses, and phones are `+1-555-01xx`, and `src/demo/roster.spec.ts` checks
@@ -25,7 +25,9 @@ have an explicit expiry.
 
 ## Walkthrough
 
-1. `npm ci && npm run dev`, open the printed URL. In a fresh browser profile, choose a passphrase
+1. `npm ci && npm run demo`. This starts the dev server and opens the ledger at `/app.html` (for
+   example `http://localhost:5173/app.html`; the root is only the landing page). `npm run dev`
+   works too if you open `/app.html` yourself. In a fresh browser profile, choose a passphrase
    (15+ characters) to create the store. On the empty member list, choose **Load demo roster**.
    It is offered only while the store is empty and refuses otherwise. You should see 16 people.
 2. Search for `demo01@example.invalid` or `John Brown`: one match. Search `John`: no
