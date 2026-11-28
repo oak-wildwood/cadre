@@ -127,11 +127,12 @@ at borders and protests ([Access Now](research/access-now-digital-security-helpl
   - Passphrase-derived key independent of the OS lock screen. Phase 1, **built** (#11).
   - `lock()` drops the derived keys from memory, with a Lock button always available.
     Phase 1, **built** (#11, #15). JavaScript cannot guarantee memory is wiped (see R3).
-  - Lock then reloads the page, and no sensitive field uses the browser's regex-based input
-    validation, so no live reference to decrypted member data or the passphrase survives Lock.
-    A Chromium heap-snapshot test enforces this in CI. Phase 1, **built** (#74,
-    [0011](decisions/0011-reload-on-lock.md)). Firefox and Safari get a manual check before
-    release (#53).
+  - Lock then reloads the page, which drops what the page's own realm holds, and no sensitive
+    field uses the browser's regex-based input validation. A Chromium heap-snapshot test in CI
+    checks that no decrypted member value or the passphrase is left in the tab's heap after
+    Lock. It can't see the browser process or values it doesn't search for. Phase 1,
+    **built** (#74, [0011](decisions/0011-reload-on-lock.md)). Firefox and Safari get a manual
+    check before release (#53).
   - Panic wipe and an optional duress mode. Phase 6, **planned**.
 - **Operator guidance (Phase 6 self-hosting guide):** use full-disk encryption, power the device
   off rather than locking it before a crossing or an action, and don't carry the ledger on
@@ -250,9 +251,10 @@ What remains even if everything ships as designed.
 - **R3. Keys in memory can't be reliably wiped.** JavaScript has no guaranteed way to zero
   memory. Strings are immutable, and the garbage collector may copy buffers. `lock()` drops
   references, but an attacker with memory access on an unlocked device may still find key
-  material. The same goes for decrypted member data. Lock's reload (#74) removes every live
-  reference to it, but freed memory isn't zeroed, so a raw memory dump of the browser may
-  still find old values. Before handing over a device, close the browser or power the device
+  material. The same goes for decrypted member data. Lock's reload (#74) drops the references
+  the page's own realm holds, and Cadre keeps sensitive values out of the browser's regex
+  validation, but the renderer or browser may still hold copies, and freed memory isn't
+  zeroed, so a raw memory dump of the browser may still find old values. Before handing over a device, close the browser or power the device
   off. Locking alone isn't enough.
 - **R4. Compelled unlocking.** Encryption doesn't help against an operator forced to unlock.
   Duress mode (Phase 6) can help, but lying to authorities about it can be a crime in some
