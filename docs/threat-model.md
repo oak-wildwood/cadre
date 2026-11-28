@@ -28,7 +28,7 @@ mitigation; every row names the mechanism and the phase that delivers it.
 
 As of the end of Phase 1, the browser-only core is **built**: field encryption and key slots
 (#11), blind indexes (#12), retention (#13), the export bundle (#14) and the Lock button (#15),
-all behind the repository contract tests. Changing the passphrase is still only specified (#65).
+all covered by tests. Changing the passphrase is still only specified (#65).
 Everything server-side is Phase 2 or later.
 
 ## 1. Assets
@@ -126,7 +126,9 @@ at borders and protests ([Access Now](research/access-now-digital-security-helpl
 - **Mitigations:**
   - Passphrase-derived key independent of the OS lock screen. Phase 1, **built** (#11).
   - `lock()` drops the derived keys from memory, with a Lock button always available.
-    Phase 1, **built** (#11, #15). JavaScript cannot guarantee memory is wiped (see R3).
+    Phase 1, **built** (#11, #15). JavaScript cannot guarantee memory is wiped (see R3), and
+    decrypted values can outlive Lock in the open tab's memory until it is reloaded or closed
+    (#74).
   - Panic wipe and an optional duress mode. Phase 6, **planned**.
 - **Operator guidance (Phase 6 self-hosting guide):** use full-disk encryption, power the device
   off rather than locking it before a crossing or an action, and don't carry the ledger on
@@ -245,7 +247,8 @@ What remains even if everything ships as designed.
 - **R3. Keys in memory can't be reliably wiped.** JavaScript has no guaranteed way to zero
   memory. Strings are immutable, and the garbage collector may copy buffers. `lock()` drops
   references, but an attacker with memory access on an unlocked device may still find key
-  material.
+  material. The same goes for decrypted member data: a heap snapshot of a locked tab has
+  found names and emails still held by detached DOM nodes and uncollected strings (#74).
 - **R4. Compelled unlocking.** Encryption doesn't help against an operator forced to unlock.
   Duress mode (Phase 6) can help, but lying to authorities about it can be a crime in some
   jurisdictions, so the guide has to present it carefully.
