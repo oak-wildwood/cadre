@@ -18,8 +18,8 @@ memory dump of a "locked" tab should not contain the roster. Row names (A4, R3) 
 ### 1. After `lock()` finishes, Lock navigates the tab to a fresh document
 
 The Lock action first runs `session.lock()` as today (close the database, wipe the key ring,
-clear the reactive state), then calls `location.replace(location.href)`. The new navigation
-gets a new realm, so every reference the old document held is dropped together: the app's,
+clear the reactive state), then calls `location.replace(location.pathname)`. The new
+navigation gets a new realm, so every reference the old document held is dropped together: the app's,
 Vue's, the DOM's, Blink's form and accessibility state, and V8's per-realm caches such as the
 regex statics. The operator lands on the unlock screen, which is where Lock already leaves
 them.
@@ -32,19 +32,30 @@ complete.
 - **`replace`, not `reload()`.** `location.reload()` keeps the history entry, and browsers can
   restore form-control values from it. `replace` starts a new navigation and leaves no entry
   for Back to return to.
+- **The path only, never `location.href`.** If the current URL has a `#fragment`, replacing it
+  with the same URL is a same-document fragment navigation: the browser scrolls and keeps the
+  old realm, so nothing is released. Cadre has no router today, but a hash-mode router added
+  later would silently break the guarantee. Navigating to `location.pathname` drops the
+  fragment, and drops the query string too, so no view state carries across. The heap test
+  starts from a URL with a fragment so that a regression here fails it.
 - **One lock path.** The reload lives in the single function the Lock button calls, and any
   later lock trigger (an idle timeout, a panic shortcut in Phase 6) must call that function,
   not `session.lock()` directly. `session.lock()` itself stays reload-free so the unit tests,
   which run in Node and jsdom, keep working.
-- **Order matters.** The reload runs only after `session.lock()` resolves, so the database is
-  closed and its writes are flushed before the document goes away.
+- **Order matters, but failure still reloads.** The reload waits for `session.lock()` to
+  settle, so on the normal path the database is closed and its writes are flushed before the
+  document goes away. The navigation sits in a `finally`, so it also runs if `session.lock()`
+  rejects (closing the database or wiping the key ring throws). A failed lock that left the tab
+  as it was would be the worst outcome for A4, and the reload releases the key ring and the
+  database handle along with everything else. The error is not shown or logged, since its
+  message could carry member data (AGENTS.md rule 2). A unit test covers the rejecting path.
 
 ### 2. A heap-snapshot regression test, in CI
 
 A Playwright test drives Chromium against a production build:
 
-1. Unlock a new store with a distinctive test passphrase, and add one member with every field
-   in `SENSITIVE_FIELDS` set to a distinctive synthetic value (no real-looking data, per
+1. Open the app at a URL with a `#fragment` (see decision 1), unlock a new store with a
+   distinctive test passphrase, and add one member with every field in `SENSITIVE_FIELDS` set to a distinctive synthetic value (no real-looking data, per
    AGENTS.md rule 2). Open that member, edit it and search for it by email, so the form,
    validation and blind-index paths all run.
 2. **Control:** force GC through the DevTools protocol (`HeapProfiler.collectGarbage`), take a
