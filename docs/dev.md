@@ -13,6 +13,7 @@ npm ci
 | Command              | Does                                                                             |
 | -------------------- | -------------------------------------------------------------------------------- |
 | `npm run dev`        | Start the Vite dev server (the ledger is at `/app.html`).                        |
+| `npm run demo`       | Start the dev server and open the ledger at `/app.html` (see `docs/demo.md`).    |
 | `npm run build`      | Type-check (`npm run typecheck`) then build for production into `dist/`.         |
 | `npm test`           | Run the Vitest suite once.                                                       |
 | `npm run test:watch` | Run Vitest in watch mode.                                                        |
