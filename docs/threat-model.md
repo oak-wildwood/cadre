@@ -26,9 +26,10 @@ mitigation; every row names the mechanism and the phase that delivers it.
 | **Specified** | An open issue defines the mechanism and its acceptance tests. Not built yet. |
 | **Planned** | Named in `docs/roadmap.md` for a later phase. The details are still open. |
 
-At the time of writing, **no cryptographic protection is built yet.** Phase 1 has the
-repository interface, its contract tests and the schema. Field encryption (#11), blind indexes
-(#12), retention (#13) and the export bundle (#14) are specified.
+As of the end of Phase 1, the browser-only core is **built**: field encryption and key slots
+(#11), blind indexes (#12), retention (#13), the export bundle (#14) and the Lock button (#15),
+all behind the repository contract tests. Changing the passphrase is still only specified (#65).
+Everything server-side is Phase 2 or later.
 
 ## 1. Assets
 
@@ -59,13 +60,14 @@ the **vulnerability** on our side that the path exploits, and the mitigations by
   - Sensitive fields encrypted at rest with AES-256-GCM, a random 96-bit nonce per value and
     the table, record ID and field name as AAD. The passphrase is stretched with Argon2id (libsodium
     `crypto_pwhash`) and unwraps a random master key, which is stored only in wrapped form
-    ([0007](decisions/0007-key-derivation.md)). Phase 1, **specified** (#11).
+    ([0007](decisions/0007-key-derivation.md)). Phase 1, **built** (#11).
   - Separate subkeys for encryption and blind indexes via `crypto_kdf_derive_from_key`, so one
-    key is never used for two jobs. Phase 1, **specified** (#11).
+    key is never used for two jobs. Phase 1, **built** (#11).
   - Export bundles encrypted under an export passphrase, never plaintext by default, with a
-    versioned header. Phase 1, **specified** (#14).
+    versioned header. Phase 1, **built** (#14,
+    [0010](decisions/0010-export-bundle.md)).
   - Passphrase never persisted; a forgotten passphrase means the data is gone, by design.
-    Phase 1, **specified** (#11).
+    Phase 1, **built** (#11).
 
 ### A2. Legal compulsion
 
@@ -78,7 +80,7 @@ the **vulnerability** on our side that the path exploits, and the mitigations by
   be compelled to unlock.
 - **Mitigations:**
   - Retention as a first-class feature: per-record `expires_at` with an org default, and
-    `purgeExpired()` hard-deletes on open and on a timer. Phase 1, **specified** (#13). EFF's
+    `purgeExpired()` hard-deletes on open and on a timer. Phase 1, **built** (#13). EFF's
     point applies: the cheapest defense against compelled disclosure is not having the data.
   - The host cannot decrypt end-to-end fields. Phase 1 has no host at all (browser-only);
     Phase 2 keeps sensitive fields encrypted client-side. **Planned**.
@@ -101,7 +103,8 @@ Phase 2 onward; Phase 1 has no server.
   - Envelope encryption: data keys wrapped by a key-encryption key held in OpenBao transit,
     which is never co-located with the database. Phase 2, **planned**.
   - Blind indexes (HMAC-SHA256 over normalized values, equality only) so the server can find
-    a member without seeing names. Phase 1 mechanism **specified** (#12); server use Phase 2.
+    a member without seeing names. Phase 1 mechanism **built** (#12,
+    [0008](decisions/0008-blind-index.md)); server use Phase 2.
   - `pg_dump` shows only ciphertext, enforced by a test. Phase 2, **planned**.
   - No PII in logs, error reports, caches or analytics (AGENTS.md rule 2). All phases;
     enforced by review today, with a test planned for Phase 2.
@@ -121,9 +124,9 @@ at borders and protests ([Access Now](research/access-now-digital-security-helpl
   device that is only locked, not powered off, is far easier to extract from
   ([EFF](research/eff-surveillance-self-defense.md)).
 - **Mitigations:**
-  - Passphrase-derived key independent of the OS lock screen. Phase 1, **specified** (#11).
+  - Passphrase-derived key independent of the OS lock screen. Phase 1, **built** (#11).
   - `lock()` drops the derived keys from memory, with a Lock button always available.
-    Phase 1, **specified** (#11, #15). JavaScript cannot guarantee memory is wiped (see R3).
+    Phase 1, **built** (#11, #15). JavaScript cannot guarantee memory is wiped (see R3).
   - Panic wipe and an optional duress mode. Phase 6, **planned**.
 - **Operator guidance (Phase 6 self-hosting guide):** use full-disk encryption, power the device
   off rather than locking it before a crossing or an action, and don't carry the ledger on
@@ -158,7 +161,8 @@ practice that lives in one person's head ([FPF](research/freedom-of-the-press-fo
     the master key ([0007](decisions/0007-key-derivation.md), decision 4). A passphrase change
     that only re-wrapped the same master key would let a former admin who kept a copy of the old
     store and the old passphrase read newer copies.
-    Phase 1, **specified** as part of #15 (may be split into a follow-up issue).
+    **Specified** (#65), split out of #15. Until it ships, Settings says the action is
+    unavailable.
   - Revocation and per-user keys on the server. Phase 2, **planned**.
   - A written offboarding checklist (rotate passphrases, re-issue exports, assume old copies
     are compromised). Phase 6 guide, **planned**.
@@ -179,10 +183,12 @@ doesn't fully propagate" in four of five trackers
 - **Vulnerability:** a legitimate path that is slower than the insecure one; storage that keeps
   deleted bytes (see Q3).
 - **Mitigations:**
-  - Hard delete, no soft delete, no tombstones with PII. Phase 1, **specified** (#13). The
-    delete contract tests already assert that a deleted member is gone from `list()` and
-    `findByBlindIndex()`. **Built** (#36, against the in-memory reference repository).
-  - Encrypted exports only (#14), so a stray bundle is not a plaintext roster.
+  - Hard delete, no soft delete, no tombstones with PII. Phase 1, **built** (#13). The
+    delete contract tests assert that a deleted member is gone from `list()` and
+    `findByBlindIndex()`, against both the in-memory reference and `PGliteRepository` (#36,
+    #10). A delete or purge also rewrites the table and retires the WAL, so the store keeps no
+    copy of the ciphertext ([0009](decisions/0009-retention-and-reclaim.md); see Q3).
+  - Encrypted exports only (#14), so a stray bundle is not a plaintext roster. **Built**.
   - Make the safe path fast. Search, add and edit have to beat a spreadsheet, or people will use
     the spreadsheet. This is a UI requirement for #15, not a nice-to-have.
   - No PII in logs, fixtures or error reports (AGENTS.md rule 2). **Built** as a rule.
@@ -294,11 +300,16 @@ of the issue named.
   [0007](decisions/0007-key-derivation.md).* No: `notes` is encrypted and has no blind index.
   Equality search on free text is rarely useful and leaks which members have identical notes
   (R1). → #11 / #12.
-- **Q3. Do deleted rows really leave the browser store?** Postgres (and so PGlite) marks deleted
+- **Q3. Do deleted rows really leave the browser store?** *Partly answered by
+  [0009](decisions/0009-retention-and-reclaim.md).* Postgres (and so PGlite) marks deleted
   rows dead but keeps their bytes in the data files until vacuum reuses the space, and the WAL
   may hold them too. Those bytes are ciphertext, but the key that decrypts them still exists,
   so "delete" isn't yet final against A1 or A7. Options: `VACUUM` after delete and purge,
   per-record data keys so deleting a record destroys its key, or both. → #10 / #13.
+  0009 chose `VACUUM FULL` plus retiring the WAL, and a test finds no copy of a deleted row's
+  ciphertext in any PGlite file. Still open: copies taken before the delete stay readable with
+  the store key until per-record keys exist (#37), and the browser's IndexedDB engine may keep
+  deleted bytes until it compacts.
 - **Q4. Does the PBKDF2 fallback lower the bar?** *Answered by
   [0007](decisions/0007-key-derivation.md).* There is no fallback. If libsodium cannot load,
   Cadre refuses to unlock, so a stolen store is never keyed with PBKDF2 and stays at the
