@@ -49,6 +49,19 @@ describe('MemberForm', () => {
     expect(badges).toHaveLength(SENSITIVE_FIELD_NAMES.length)
   })
 
+  // Record 0011, decision 4: Chrome checks type="email" and pattern="" with a regex in a
+  // context shared by the whole renderer, which keeps the last value it matched after Lock.
+  it('never hands a sensitive value to the browser\'s regex-based validation', async () => {
+    const wrapper = await mountForm(repo())
+    const inputs = wrapper.findAll('input:not([type="checkbox"]):not([type="date"])')
+    expect(inputs).toHaveLength(SENSITIVE_FIELD_NAMES.length - 1) // notes is a <textarea>
+    for (const input of inputs) {
+      expect(input.attributes('type')).not.toBe('email')
+      expect(input.attributes('pattern')).toBeUndefined()
+    }
+    expect(wrapper.find('input[inputmode="email"]').exists()).toBe(true)
+  })
+
   it('requires a name', async () => {
     const repository = repo()
     const wrapper = await mountForm(repository)

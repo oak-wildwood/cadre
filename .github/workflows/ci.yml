@@ -49,3 +49,11 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      # Record 0011: after Lock, no decrypted member value is left in the tab's heap. Chromium
+      # only, since the check uses the DevTools protocol.
+      - name: Install Chromium for browser tests
+        run: npx playwright install --with-deps chromium
+
+      - name: Browser tests
+        run: npm run test:e2e
