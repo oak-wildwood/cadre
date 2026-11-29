@@ -124,6 +124,15 @@ those retainers can sit outside the page.
 
 ## Consequences
 
+- Browser extensions are outside what Lock can clear. An extension that can read the page,
+  such as a password manager, sees field values and may keep them, or hand them to the
+  browser's own regex checks, where neither the reload nor decision 4 reaches. In Oak's
+  manual check on 2026-11-28, a member's email was still in the heap after Lock with 1Password
+  installed. In a window with no extensions, it was gone. That run didn't isolate the cause
+  (an outdated checkout is also possible), but the threat model now tells operators to run
+  the ledger in a browser profile with no extensions. The heap test runs without extensions,
+  so it can't catch this.
+
 - Lock makes a network request for the app's HTML and scripts. With no network and no HTTP
   cache, the operator gets the browser's offline page instead of the unlock screen. The data is
   still locked and still in IndexedDB, and unlocks once the page loads again. Making Lock work
