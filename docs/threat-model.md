@@ -257,8 +257,9 @@ What remains even if everything ships as designed.
   zeroed, so a raw memory dump of the browser may still find old values. Browser extensions
   that can read the page, password managers above all, sit outside Lock entirely. They see
   field values and may keep copies Cadre can't release. No extension has been shown to do this
-  (#74), but running the ledger in a browser profile with no extensions removes the question. Before handing over a device, close the browser or power the device off.
-  Locking alone isn't enough.
+  (#74), but running the ledger in a browser profile with no extensions removes the question.
+  Before handing over a device, close the browser or power the device off. Locking alone isn't
+  enough.
 - **R4. Compelled unlocking.** Encryption doesn't help against an operator forced to unlock.
   Duress mode (Phase 6) can help, but lying to authorities about it can be a crime in some
   jurisdictions, so the guide has to present it carefully.
