@@ -255,10 +255,9 @@ What remains even if everything ships as designed.
   the page's own realm holds, and Cadre keeps sensitive values out of the browser's regex
   validation, but the renderer or browser may still hold copies, and freed memory isn't
   zeroed, so a raw memory dump of the browser may still find old values. Browser extensions
-  that can read the page, password managers above all, sit outside Lock entirely: in one
-  manual check with 1Password active, a member's email was still in the heap after Lock, and
-  it was gone in a window with no extensions (#74). Run the ledger in a browser profile with
-  no extensions. Before handing over a device, close the browser or power the device off.
+  that can read the page, password managers above all, sit outside Lock entirely. They see
+  field values and may keep copies Cadre can't release. No extension has been shown to do this
+  (#74), but running the ledger in a browser profile with no extensions removes the question. Before handing over a device, close the browser or power the device off.
   Locking alone isn't enough.
 - **R4. Compelled unlocking.** Encryption doesn't help against an operator forced to unlock.
   Duress mode (Phase 6) can help, but lying to authorities about it can be a crime in some
