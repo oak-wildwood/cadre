@@ -1,6 +1,11 @@
 <script setup lang="ts">
 /** The public "what is Cadre" page. Static: no store access, collects nothing. */
 const repoUrl = 'https://github.com/oak-wildwood/cadre'
+const docUrl = (path: string) => `${repoUrl}/blob/main/${path}`
+const tryCommands = `git clone ${repoUrl}.git
+cd cadre
+npm ci
+npm run demo`
 </script>
 
 <template>
@@ -14,12 +19,22 @@ const repoUrl = 'https://github.com/oak-wildwood/cadre'
       </p>
     </header>
 
+    <aside class="status" aria-labelledby="status-heading">
+      <h2 id="status-heading">Status</h2>
+      <p>
+        <strong>Try it, but don't trust it with a real roster yet.</strong> The browser-only core
+        (Phase 1) is built and tested. It hasn't had an outside security review, and there is no
+        server or sync. See the <a :href="docUrl('docs/roadmap.md')">roadmap</a>.
+      </p>
+    </aside>
+
     <section>
       <h2>What it is</h2>
       <p>
         Cadre stores member names, contact info, roles and notes. All of it is treated as sensitive:
-        encrypted before it reaches storage, and deleted on a schedule you choose. It runs on your
-        own infrastructure — nobody else ever holds a copy of your data or the keys to read it.
+        encrypted before it reaches storage, and deleted on a schedule you choose. There is no Cadre
+        company and no hosted service. You run it yourself, and nobody else holds your data or the
+        keys to read it.
       </p>
     </section>
 
@@ -31,36 +46,82 @@ const repoUrl = 'https://github.com/oak-wildwood/cadre'
         <li>Organizing committees</li>
         <li>Small newsrooms</li>
       </ul>
-      <p>Any small organization whose member list is dangerous in the wrong hands.</p>
+      <p>
+        Any small organization whose member list is dangerous in the wrong hands, kept today in a
+        spreadsheet or someone's phone. It's built for the one or two organizers who keep the list.
+      </p>
     </section>
 
     <section>
-      <h2>Project stage</h2>
-      <p>
-        Cadre is pre-alpha: scoped, not yet usable. Development happens in the open, phase by phase
-        — see the
-        <a :href="`${repoUrl}/blob/main/docs/roadmap.md`">roadmap</a>
-        for what's done and what's next.
+      <h2>What works today</h2>
+      <p class="lead">In one browser, on your own computer. Nothing is sent anywhere.</p>
+      <ul>
+        <li>A ledger locked by a passphrase that is never stored anywhere.</li>
+        <li>Names, email, phone and notes encrypted field by field before they're saved.</li>
+        <li>Exact-match search by name or email, without storing either in the clear.</li>
+        <li>Expiry dates per member, and an org default. Expired records are deleted for good.</li>
+        <li>Encrypted export and import, protected by a passphrase of its own.</li>
+        <li>A Lock button that drops the keys and the decrypted list.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Try the demo</h2>
+      <p class="lead">
+        There's no hosted copy: the ledger runs from your own checkout. You need Node.js 22 and git.
       </p>
+      <pre><code>{{ tryCommands }}</code></pre>
+      <p>
+        Your browser opens the ledger. Pick a passphrase, then load a sample roster of sixteen dead
+        historical radicals and their adversaries, with fake contact details. The
+        <a :href="docUrl('docs/demo.md')">demo walkthrough</a>
+        covers search, expiry, Lock, export and import in about ten minutes.
+      </p>
+    </section>
+
+    <section>
+      <h2>Security in plain words</h2>
+      <p class="lead">It protects against:</p>
+      <ul>
+        <li>A stolen laptop or copied browser profile: without the passphrase, it's ciphertext.</li>
+        <li>A leaked export file: it has its own passphrase.</li>
+        <li>Keeping data longer than you need it.</li>
+      </ul>
+      <p class="lead">It does not protect against:</p>
+      <ul>
+        <li>A weak or reused passphrase.</li>
+        <li>Malware, or browser extensions that can read the page.</li>
+        <li>Being forced to unlock it.</li>
+        <li>Copies made outside Cadre, such as screenshots or old exports.</li>
+        <li>Metadata about who talks to whom. Use Signal and Tor for that.</li>
+      </ul>
+      <p>
+        The <a :href="docUrl('docs/threat-model.md')">threat model</a> says which protections are
+        built and which are planned, and why.
+      </p>
+    </section>
+
+    <section>
+      <h2>Limitations</h2>
+      <ul>
+        <li>Browser only, one operator per browser. No server, sync or shared access yet.</li>
+        <li>A forgotten passphrase means the data is gone, by design. Keep an export.</li>
+        <li>Clearing the browser's site data deletes the ledger. Keep an export.</li>
+        <li>You can't change the passphrase yet.</li>
+        <li>Search matches whole names and emails only.</li>
+        <li>No outside security review, and no self-hosting guide yet.</li>
+      </ul>
     </section>
 
     <section>
       <h2>Learn more</h2>
       <ul>
-        <li><a :href="repoUrl">Source code</a></li>
+        <li><a :href="repoUrl">Source code</a> (AGPL-3.0)</li>
         <li><a :href="`${repoUrl}#readme`">README</a></li>
-        <li><a :href="`${repoUrl}#threat-model-summary`">Threat model</a></li>
+        <li><a :href="docUrl('docs/threat-model.md')">Threat model</a></li>
+        <li><a :href="docUrl('docs/roadmap.md')">Roadmap</a></li>
+        <li><a :href="docUrl('docs/dev.md')">Developer setup</a></li>
       </ul>
-    </section>
-
-    <section>
-      <h2>Run it yourself</h2>
-      <p>
-        Cadre isn't a hosted service and there's nothing to sign up for here. It's software you run
-        on your own infrastructure. See
-        <a :href="`${repoUrl}/blob/main/docs/dev.md`">docs/dev.md</a>
-        to build and run it today; a dedicated self-hosting guide is planned for a later phase.
-      </p>
     </section>
   </main>
 </template>
@@ -116,6 +177,43 @@ h2 {
 
 p {
   margin: 0;
+}
+
+p + ul,
+ul + p {
+  margin-top: 1rem;
+}
+
+.lead {
+  margin-bottom: 0.75rem;
+  color: var(--color-fg-muted);
+}
+
+.status {
+  margin-top: 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--color-accent);
+  border-radius: 6px;
+}
+
+.status h2 {
+  margin-bottom: 0.5rem;
+}
+
+pre {
+  margin: 0 0 1rem;
+  padding: 1rem 1.25rem;
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--color-border) 35%, var(--color-bg));
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 ul {

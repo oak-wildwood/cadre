@@ -20,15 +20,50 @@ describe('LandingPage', () => {
     expect(text).toContain('Small newsrooms')
   })
 
-  it('links to the repo, README, threat model, roadmap and self-host docs', () => {
+  it('links to the repo, README, threat model, roadmap, demo and dev docs', () => {
     const wrapper = mount(App)
     const hrefs = wrapper.findAll('a').map((a) => a.attributes('href'))
+    const doc = (path: string) => `https://github.com/oak-wildwood/cadre/blob/main/${path}`
 
     expect(hrefs).toContain('https://github.com/oak-wildwood/cadre')
     expect(hrefs).toContain('https://github.com/oak-wildwood/cadre#readme')
-    expect(hrefs).toContain('https://github.com/oak-wildwood/cadre#threat-model-summary')
-    expect(hrefs).toContain('https://github.com/oak-wildwood/cadre/blob/main/docs/roadmap.md')
-    expect(hrefs).toContain('https://github.com/oak-wildwood/cadre/blob/main/docs/dev.md')
+    expect(hrefs).toContain(doc('docs/threat-model.md'))
+    expect(hrefs).toContain(doc('docs/roadmap.md'))
+    expect(hrefs).toContain(doc('docs/demo.md'))
+    expect(hrefs).toContain(doc('docs/dev.md'))
+  })
+
+  it('links only to the project repository, so the page loads nothing third-party', () => {
+    const wrapper = mount(App)
+    const hrefs = wrapper.findAll('a').map((a) => a.attributes('href') ?? '')
+
+    for (const href of hrefs) {
+      expect(href.startsWith('https://github.com/oak-wildwood/cadre')).toBe(true)
+    }
+    expect(wrapper.findAll('img, script, iframe, link')).toHaveLength(0)
+  })
+
+  it('shows how to run the demo locally', () => {
+    const wrapper = mount(App)
+
+    expect(wrapper.find('pre').text()).toContain('npm run demo')
+  })
+
+  it('states the status, the security posture and the limitations', () => {
+    const wrapper = mount(App)
+    const headings = wrapper.findAll('h2').map((h) => h.text())
+
+    expect(headings).toEqual(
+      expect.arrayContaining([
+        'Status',
+        'What works today',
+        'Try the demo',
+        'Security in plain words',
+        'Limitations',
+      ]),
+    )
+    expect(wrapper.text()).toContain("don't trust it with a real roster yet")
+    expect(wrapper.text()).toContain('A forgotten passphrase means the data is gone')
   })
 
   it('collects no visitor data: no forms and no inputs', () => {
