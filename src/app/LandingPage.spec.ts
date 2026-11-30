@@ -33,20 +33,50 @@ describe('LandingPage', () => {
     expect(hrefs).toContain(doc('docs/dev.md'))
   })
 
-  it('links only to the project repository, so the page loads nothing third-party', () => {
+  it('links only to the repo, nodejs.org and its own sections, and loads nothing third-party', () => {
     const wrapper = mount(App)
     const hrefs = wrapper.findAll('a').map((a) => a.attributes('href') ?? '')
 
     for (const href of hrefs) {
-      expect(href.startsWith('https://github.com/oak-wildwood/cadre')).toBe(true)
+      const allowed =
+        href.startsWith('https://github.com/oak-wildwood/cadre') ||
+        href === 'https://nodejs.org' ||
+        href.startsWith('#')
+      expect(allowed, href).toBe(true)
     }
     expect(wrapper.findAll('img, script, iframe, link')).toHaveLength(0)
   })
 
-  it('shows how to run the demo locally', () => {
+  it('points every in-page link at a section that exists', () => {
     const wrapper = mount(App)
+    const anchors = wrapper
+      .findAll('a')
+      .map((a) => a.attributes('href') ?? '')
+      .filter((href) => href.startsWith('#'))
 
-    expect(wrapper.find('pre').text()).toContain('npm run demo')
+    expect(anchors.length).toBeGreaterThan(0)
+    for (const href of anchors) {
+      expect(wrapper.find(href).exists(), href).toBe(true)
+    }
+  })
+
+  it('walks through setup and the demo with the real commands', () => {
+    const wrapper = mount(App)
+    const code = wrapper.findAll('pre').map((p) => p.text())
+
+    expect(code.join('\n')).toContain('git clone https://github.com/oak-wildwood/cadre.git')
+    expect(code).toContain('npm run dev')
+    expect(code).toContain('npm run demo')
+    expect(wrapper.find('#set-up').text()).toContain('http://localhost:5173/app.html')
+    expect(wrapper.find('#set-up').text()).toContain('at least 15 characters')
+  })
+
+  it('answers common questions, including that there is no hosted version', () => {
+    const wrapper = mount(App)
+    const questions = wrapper.findAll('#faq summary').map((s) => s.text())
+
+    expect(questions).toContain('Is there a hosted version I can sign up for?')
+    expect(questions).toContain('What if I forget my passphrase?')
   })
 
   it('states the status, the security posture and the limitations', () => {
@@ -55,9 +85,11 @@ describe('LandingPage', () => {
 
     expect(headings).toEqual(
       expect.arrayContaining([
-        'Status',
-        'What works today',
+        'Stage: alpha',
+        'How it works',
+        'Set it up',
         'Try the demo',
+        'Questions',
         'Security in plain words',
         'Limitations',
       ]),
