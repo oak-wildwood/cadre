@@ -103,9 +103,9 @@ so this is not yet per-record crypto-shredding. See `docs/retention.md`.
 
 The public site is `main` built by the GitHub Pages workflow (`.github/workflows/deploy.yml`) and
 served at <https://oak-wildwood.github.io/cadre/>. It is the only public copy: there are no PR
-preview deployments ([0012](decisions/0012-pages-only.md)). `vercel.json` disables every Vercel
-deployment in case the old integration is still connected. To review a landing-page change, run
-`npm run build && npx vite preview` and open the printed address. The build carries only the
+preview deployments ([0012](decisions/0012-pages-only.md)). `vercel.json` disables every
+Git-triggered Vercel deployment in case the old integration is still connected. To review a
+landing-page change, run `npm run build && npx vite preview` and open the printed address. The build carries only the
 brochure/landing content, not the functional ledger UI.
 
 That boundary is structural: `index.html` mounts only `src/landing.ts` (the landing page), and
