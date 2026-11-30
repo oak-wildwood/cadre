@@ -10,8 +10,8 @@ It stores names, contact info, roles and notes. All of it is treated as sensitiv
 before it reaches storage, and deleted on a schedule you choose. There is no Cadre company and
 no hosted service: you run it yourself, and nobody else holds your data or the keys to read it.
 
-> **Status: try it, but don't trust it with a real roster yet.** Phase 1, the browser-only
-> core, is built and accepted. It hasn't had an outside security review, unlock time hasn't
+> **Stage: alpha.** Try it, but don't trust it with a real roster yet. Phase 1, the
+> browser-only core, is built and accepted. It hasn't had an outside security review, unlock time hasn't
 > been measured on Firefox, Safari or a low-end phone (#53), and there is no server or sync.
 > See [Limitations](#limitations) and the [roadmap](docs/roadmap.md).
 
