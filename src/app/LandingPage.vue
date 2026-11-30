@@ -110,7 +110,7 @@ npm run demo`
         <li>Clearing the browser's site data deletes the ledger. Keep an export.</li>
         <li>You can't change the passphrase yet.</li>
         <li>Search matches whole names and emails only.</li>
-        <li>Unlock time on Firefox, Safari and low-end phones hasn't been measured yet.</li>
+        <li>How long unlocking takes on Firefox, Safari and low-end phones isn't measured yet.</li>
         <li>No outside security review, and no self-hosting guide yet.</li>
       </ul>
     </section>

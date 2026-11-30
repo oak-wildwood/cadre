@@ -65,7 +65,7 @@ describe('LandingPage', () => {
     expect(wrapper.text()).toContain("don't trust it with a real roster yet")
     expect(wrapper.text()).toContain('A forgotten passphrase means the data is gone')
     expect(wrapper.text()).toContain(
-      "Unlock time on Firefox, Safari and low-end phones hasn't been measured",
+      'How long unlocking takes on Firefox, Safari and low-end phones',
     )
   })
 
