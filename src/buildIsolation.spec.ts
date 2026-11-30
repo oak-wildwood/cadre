@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { build } from 'vite'
 import { afterAll, describe, expect, it } from 'vitest'
 
-// Record 0004: GitHub Pages and Vercel previews may only ever serve the landing page.
+// Record 0004: the public site (GitHub Pages) may only ever serve the landing page.
 describe('production build', () => {
   const outDir = mkdtempSync(join(tmpdir(), 'cadre-build-'))
   afterAll(() => rmSync(outDir, { recursive: true, force: true }))

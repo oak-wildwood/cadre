@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest'
 // Record 0004: nothing demo-shaped may reach a production bundle. This runs the real production
 // build in a child process (Vitest sets NODE_ENV=test, which would turn the dev-only gate on)
 // and looks for the roster, so a refactor that drops the `import.meta.env.DEV` gate fails here
-// instead of shipping fixtures to Pages or Vercel.
+// instead of shipping fixtures to Pages.
 describe('demo roster in a production build', () => {
   it('is not bundled', () => {
     const out = mkdtempSync(join(tmpdir(), 'cadre-build-'))
