@@ -23,8 +23,9 @@ npm run demo`
       <h2 id="status-heading">Status</h2>
       <p>
         <strong>Try it, but don't trust it with a real roster yet.</strong> The browser-only core
-        (Phase 1) is built and tested. It hasn't had an outside security review, and there is no
-        server or sync. See the <a :href="docUrl('docs/roadmap.md')">roadmap</a>.
+        (Phase 1) is built and tested. It hasn't had an outside security review, unlock time on
+        Firefox, Safari and phones is unmeasured, and there is no server or sync. See the
+        <a :href="docUrl('docs/roadmap.md')">roadmap</a>.
       </p>
     </aside>
 
@@ -109,6 +110,7 @@ npm run demo`
         <li>Clearing the browser's site data deletes the ledger. Keep an export.</li>
         <li>You can't change the passphrase yet.</li>
         <li>Search matches whole names and emails only.</li>
+        <li>Unlock time on Firefox, Safari and low-end phones hasn't been measured yet.</li>
         <li>No outside security review, and no self-hosting guide yet.</li>
       </ul>
     </section>
