@@ -4,7 +4,7 @@ import { createPassphraseSlot, MIN_KDF_PARAMS, UnlockError, UnsupportedFormatErr
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { BLIND_INDEX_RULES_VERSION } from '../crypto/blindIndex'
 import { encryptMemberField } from '../crypto/memberFields'
@@ -15,6 +15,10 @@ import { SENSITIVE_FIELD_NAMES, encryptedColumn } from '../domain/sensitiveField
 import { BundleVersionError, ExportPassphraseTooShortError } from '../crypto/exportBundle'
 import { BUNDLED_MIGRATIONS } from './bundledMigrations'
 import { PGliteRepository } from './PGliteRepository'
+
+// The export path runs Argon2id twice (export slot + store), which can exceed
+// Vitest's 5s default on shared CI runners (#83).
+vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 })
 
 const { keyRing } = await createPassphraseSlot('test passphrase, not real', {
   kdf: MIN_KDF_PARAMS,
