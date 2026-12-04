@@ -1,6 +1,6 @@
 # 0004 — Public site hosting
 
-**Status:** accepted
+**Status:** accepted; the Vercel preview half is superseded by [0012](0012-pages-only.md)
 **Date:** 2026-09-17
 
 ## Decision

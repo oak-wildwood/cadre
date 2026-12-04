@@ -101,14 +101,12 @@ so this is not yet per-record crypto-shredding. See `docs/retention.md`.
 
 ## Public site deployments
 
-The brochure/landing site's production copy is `main` built by the GitHub Pages workflow —
-that's the source of truth for what's publicly live.
-
-Vercel is connected only for pull request previews: its GitHub integration builds each PR and
-comments the preview URL, so brochure changes can be reviewed visually before merge. Vercel
-deploys of `main` are disabled on purpose (`vercel.json`), so Vercel and GitHub Pages never both
-claim to be "production" for the same branch. Preview builds carry the same scope limit as the
-GitHub Pages build: only the brochure/landing content, not the functional ledger UI.
+The public site is `main` built by the GitHub Pages workflow (`.github/workflows/deploy.yml`) and
+served at <https://oak-wildwood.github.io/cadre/>. It is the only public copy: there are no PR
+preview deployments ([0012](decisions/0012-pages-only.md)). `vercel.json` disables every
+Git-triggered Vercel deployment in case the old integration is still connected. To review a
+landing-page change, run `npm run build && npx vite preview` and open the printed address. The build carries only the
+brochure/landing content, not the functional ledger UI.
 
 That boundary is structural: `index.html` mounts only `src/landing.ts` (the landing page), and
 the ledger is a second page, `app.html` → `src/main.ts`, which `vite build` does not bundle. It
