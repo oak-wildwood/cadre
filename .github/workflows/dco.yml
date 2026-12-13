@@ -20,10 +20,6 @@ permissions:
 
 jobs:
   dco:
-    # Dependabot's commits carry no Signed-off-by, and its version bumps aren't
-    # contributions that need certifying. A skipped job still satisfies a
-    # required check, so its PRs stay mergeable.
-    if: github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout with full history
@@ -38,6 +34,12 @@ jobs:
         run: |
           missing=""
           while read -r sha; do
+            # Dependabot's own commits carry no Signed-off-by, and its version
+            # bumps aren't contributions that need certifying. Anyone else's
+            # commit on a Dependabot branch is still checked.
+            case "$(git log -1 --format=%ae "$sha")" in
+              49699333+dependabot\[bot\]@users.noreply.github.com) continue ;;
+            esac
             printf '%s' "$(git log -1 --format=%B "$sha")" | grep -qE '^Signed-off-by: .+ <.+@.+>$' \
               || missing="$missing $sha"
           done < <(git rev-list "$BASE_SHA..$HEAD_SHA")
