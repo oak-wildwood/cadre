@@ -20,6 +20,10 @@ permissions:
 
 jobs:
   dco:
+    # Dependabot's commits carry no Signed-off-by, and its version bumps aren't
+    # contributions that need certifying. A skipped job still satisfies a
+    # required check, so its PRs stay mergeable.
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout with full history
