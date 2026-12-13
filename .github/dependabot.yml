@@ -25,6 +25,12 @@ updates:
     commit-message:
       prefix: chore
     open-pull-requests-limit: 5
+    # TypeScript 7.0 ships without the JavaScript API, so typescript-eslint
+    # can't load it. Lift this once typescript-eslint supports 7.1, which
+    # brings the new API.
+    ignore:
+      - dependency-name: typescript
+        versions: ['>=7']
     groups:
       deps:
         update-types: [minor, patch]
